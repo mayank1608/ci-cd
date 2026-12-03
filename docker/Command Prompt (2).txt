@@ -1,0 +1,837 @@
+
+C:\Users\40045555>docker --version
+Docker version 29.6.2, build dfc4efb
+
+C:\Users\40045555>docker pull ubuntu
+Using default tag: latest
+latest: Pulling from library/ubuntu
+f3db1cd94078: Pull complete
+06e9d71331fb: Pull complete
+f79afc4bbefe: Download complete
+Digest: sha256:2260313b31c8c011cd2eebe728008efac1b3982be73eb71348ea2648d2c0e09b
+Status: Downloaded newer image for ubuntu:latest
+docker.io/library/ubuntu:latest
+
+What's next:
+    View a summary of image vulnerabilities and recommendations → docker scout quickview ubuntu
+
+C:\Users\40045555>docker images
+                                                                                                                             i Info →   U  In Use
+IMAGE                                     ID             DISK USAGE   CONTENT SIZE   EXTRA
+aci_break-virtualbreak:latest             50ce8001d0ab         93MB         26.1MB
+ankurupadhyay25894/ankur_private:latest   73d03797be2f       92.7MB           26MB
+ankurupadhyay25894/newtimer:v1            495fd7be9d36       73.9MB           21MB
+ankurupadhyay25894/newtimer:v2            cef428e7d369       74.6MB           21MB
+ankurupadhyay25894/virtualbreak:latest    872cd681915a         93MB         26.1MB
+ubuntu:latest                             2260313b31c8        160MB         45.3MB
+virtual-break-manager:latest              a0aa801bb418         93MB         26.1MB
+
+C:\Users\40045555>docker run -it ubuntu bash
+root@532276009df5:/# ls
+bin  boot  dev  etc  home  lib  lib64  media  mnt  opt  proc  root  run  sbin  srv  sys  tmp  usr  var
+root@532276009df5:/# pwd
+/
+root@532276009df5:/# cat/etc/os-release
+bash: cat/etc/os-release: No such file or directory
+root@532276009df5:/# cd etc
+root@532276009df5:/etc# ls
+alternatives            debian_version  group-     issue.net      logrotate.d    os-release  rc1.d        rmt       subgid-
+apt                     default         gshadow    kernel         lsb-release    pam.conf    rc2.d        security  subuid
+bash.bashrc             dpkg            gshadow-   ld.so.cache    machine-id     pam.d       rc3.d        selinux   subuid-
+bindresvport.blacklist  e2scrub.conf    host.conf  ld.so.conf     mke2fs.conf    passwd      rc4.d        shadow    sysctl.d
+cloud                   environment     hostname   ld.so.conf.d   mtab           passwd-     rc5.d        shadow-   systemd
+cron.d                  fstab           hosts      legal          networks       profile     rc6.d        shells    terminfo
+cron.daily              gai.conf        init.d     libaudit.conf  nsswitch.conf  profile.d   rcS.d        skel      update-motd.d
+debconf.conf            group           issue      login.defs     opt            rc0.d       resolv.conf  subgid    xattr.conf
+root@532276009df5:/etc# cd ..
+root@532276009df5:/# exit
+exit
+
+C:\Users\40045555>docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+
+C:\Users\40045555>docker ps -a
+CONTAINER ID   IMAGE     COMMAND   CREATED         STATUS                      PORTS     NAMES
+532276009df5   ubuntu    "bash"    2 minutes ago   Exited (0) 16 seconds ago             magical_pare
+
+C:\Users\40045555>docker ps -aq
+532276009df5
+
+C:\Users\40045555>docker rm magical_pare
+magical_pare
+
+C:\Users\40045555>docker ps -aq
+
+C:\Users\40045555>docker ps -a
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+
+C:\Users\40045555>docker run -dit --name ubuntu1 ubuntu bash
+fb5cb14e8758d9f4397a2fdf108af6e4592915f2acdf4b6dd968ea34730000c7
+
+C:\Users\40045555>docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED          STATUS          PORTS     NAMES
+fb5cb14e8758   ubuntu    "bash"    12 seconds ago   Up 11 seconds             ubuntu1
+
+C:\Users\40045555>docker attach ubuntu1
+root@fb5cb14e8758:/# ls
+bin  boot  dev  etc  home  lib  lib64  media  mnt  opt  proc  root  run  sbin  srv  sys  tmp  usr  var
+root@fb5cb14e8758:/# cd setc
+bash: cd: setc: No such file or directory
+root@fb5cb14e8758:/# cd etc
+root@fb5cb14e8758:/etc# ls
+alternatives            debian_version  group-     issue.net      logrotate.d    os-release  rc1.d        rmt       subgid-
+apt                     default         gshadow    kernel         lsb-release    pam.conf    rc2.d        security  subuid
+bash.bashrc             dpkg            gshadow-   ld.so.cache    machine-id     pam.d       rc3.d        selinux   subuid-
+bindresvport.blacklist  e2scrub.conf    host.conf  ld.so.conf     mke2fs.conf    passwd      rc4.d        shadow    sysctl.d
+cloud                   environment     hostname   ld.so.conf.d   mtab           passwd-     rc5.d        shadow-   systemd
+cron.d                  fstab           hosts      legal          networks       profile     rc6.d        shells    terminfo
+cron.daily              gai.conf        init.d     libaudit.conf  nsswitch.conf  profile.d   rcS.d        skel      update-motd.d
+debconf.conf            group           issue      login.defs     opt            rc0.d       resolv.conf  subgid    xattr.conf
+root@fb5cb14e8758:/etc# cd ..
+root@fb5cb14e8758:/# exit
+exit
+
+C:\Users\40045555>docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+
+C:\Users\40045555>docker ps -a
+CONTAINER ID   IMAGE     COMMAND   CREATED         STATUS                      PORTS     NAMES
+fb5cb14e8758   ubuntu    "bash"    3 minutes ago   Exited (0) 34 seconds ago             ubuntu1
+
+C:\Users\40045555>docker start ubuntu1
+ubuntu1
+
+C:\Users\40045555>docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED         STATUS         PORTS     NAMES
+fb5cb14e8758   ubuntu    "bash"    4 minutes ago   Up 5 seconds             ubuntu1
+
+C:\Users\40045555>docker attach ubuntu1
+root@fb5cb14e8758:/# ls
+bin  boot  dev  etc  home  lib  lib64  media  mnt  opt  proc  root  run  sbin  srv  sys  tmp  usr  var
+root@fb5cb14e8758:/# read escape sequence
+
+C:\Users\40045555>docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED         STATUS              PORTS     NAMES
+fb5cb14e8758   ubuntu    "bash"    5 minutes ago   Up About a minute             ubuntu1
+
+C:\Users\40045555>docker exec ubuntu1
+docker: 'docker exec' requires at least 2 arguments
+
+Usage:  docker exec [OPTIONS] CONTAINER COMMAND [ARG...]
+
+See 'docker exec --help' for more information
+
+C:\Users\40045555>docker exec -it ubuntu1 bash
+root@fb5cb14e8758:/# exit
+exit
+
+What's next:
+    Try Docker Debug for seamless, persistent debugging tools in any container or image → docker debug ubuntu1
+    Learn more at https://docs.docker.com/go/debug-cli/
+
+C:\Users\40045555>docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED          STATUS         PORTS     NAMES
+fb5cb14e8758   ubuntu    "bash"    10 minutes ago   Up 6 minutes             ubuntu1
+
+C:\Users\40045555>docker logs ubuntu1
+root@fb5cb14e8758:/# ls
+bin  boot  dev  etc  home  lib  lib64  media  mnt  opt  proc  root  run  sbin  srv  sys  tmp  usr  var
+root@fb5cb14e8758:/# cd setc
+bash: cd: setc: No such file or directory
+root@fb5cb14e8758:/# cd etc
+root@fb5cb14e8758:/etc# ls
+alternatives            debian_version  group-     issue.net      logrotate.d    os-release  rc1.d        rmt       subgid-
+apt                     default         gshadow    kernel         lsb-release    pam.conf    rc2.d        security  subuid
+bash.bashrc             dpkg            gshadow-   ld.so.cache    machine-id     pam.d       rc3.d        selinux   subuid-
+bindresvport.blacklist  e2scrub.conf    host.conf  ld.so.conf     mke2fs.conf    passwd      rc4.d        shadow    sysctl.d
+cloud                   environment     hostname   ld.so.conf.d   mtab           passwd-     rc5.d        shadow-   systemd
+cron.d                  fstab           hosts      legal          networks       profile     rc6.d        shells    terminfo
+cron.daily              gai.conf        init.d     libaudit.conf  nsswitch.conf  profile.d   rcS.d        skel      update-motd.d
+debconf.conf            group           issue      login.defs     opt            rc0.d       resolv.conf  subgid    xattr.conf
+root@fb5cb14e8758:/etc# cd ..
+root@fb5cb14e8758:/# exit
+exit
+root@fb5cb14e8758:/# ls
+bin  boot  dev  etc  home  lib  lib64  media  mnt  opt  proc  root  run  sbin  srv  sys  tmp  usr  var
+
+C:\Users\40045555>docker inspect ubuntu1
+[
+    {
+        "Id": "fb5cb14e8758d9f4397a2fdf108af6e4592915f2acdf4b6dd968ea34730000c7",
+        "Created": "2026-08-20T09:30:36.973152671Z",
+        "Path": "bash",
+        "Args": [],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 623,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-08-20T09:34:41.782487484Z",
+            "FinishedAt": "2026-08-20T09:33:47.620776586Z"
+        },
+        "Image": "sha256:2260313b31c8c011cd2eebe728008efac1b3982be73eb71348ea2648d2c0e09b",
+        "ResolvConfPath": "/var/lib/docker/containers/fb5cb14e8758d9f4397a2fdf108af6e4592915f2acdf4b6dd968ea34730000c7/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/fb5cb14e8758d9f4397a2fdf108af6e4592915f2acdf4b6dd968ea34730000c7/hostname",
+        "HostsPath": "/var/lib/docker/containers/fb5cb14e8758d9f4397a2fdf108af6e4592915f2acdf4b6dd968ea34730000c7/hosts",
+        "LogPath": "/var/lib/docker/containers/fb5cb14e8758d9f4397a2fdf108af6e4592915f2acdf4b6dd968ea34730000c7/fb5cb14e8758d9f4397a2fdf108af6e4592915f2acdf4b6dd968ea34730000c7-json.log",
+        "Name": "/ubuntu1",
+        "RestartCount": 0,
+        "Driver": "overlayfs",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": null,
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "bridge",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                41,
+                145
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "host",
+            "Dns": null,
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": false,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "Storage": {
+            "RootFS": {
+                "Snapshot": {
+                    "Name": "overlayfs"
+                }
+            }
+        },
+        "Mounts": [],
+        "Config": {
+            "Hostname": "fb5cb14e8758",
+            "Domainname": "",
+            "User": "",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "Tty": true,
+            "OpenStdin": true,
+            "StdinOnce": false,
+            "Env": [
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+            ],
+            "Cmd": [
+                "bash"
+            ],
+            "Image": "ubuntu",
+            "Volumes": null,
+            "WorkingDir": "",
+            "Entrypoint": null,
+            "Labels": {
+                "org.opencontainers.image.created": "2026-08-17T09:02:45.677319+00:00",
+                "org.opencontainers.image.description": "The Ubuntu container image maintained by Canonical\n\nUbuntu is a Debian-based Linux operating system that runs from the desktop to the cloud, to all your internet connected things.\nIt is the world's most popular operating system across public clouds and OpenStack clouds.\nIt is the number one platform for containers; from Docker to Kubernetes to LXD, Ubuntu can run your containers at scale.\nFast, secure and simple, Ubuntu powers millions of PCs worldwide.\n",
+                "org.opencontainers.image.title": "ubuntu",
+                "org.opencontainers.image.version": "26.04"
+            }
+        },
+        "NetworkSettings": {
+            "SandboxID": "9754e5ced3bed4df63c6c1f89a0ad923a63c82cd31456897b9f65d8f9f773799",
+            "SandboxKey": "/var/run/docker/netns/9754e5ced3be",
+            "Ports": {},
+            "Networks": {
+                "bridge": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "9feae95da73acd539d5f50417fc5269f8f397fd261556ba201a51f87be0cf8d5",
+                    "EndpointID": "c495f1b68254ad971974d7882bca2543472a095776dbda5451dfa50d2140fbf7",
+                    "Gateway": "172.17.0.1",
+                    "IPAddress": "172.17.0.2",
+                    "MacAddress": "ae:de:ff:db:d9:65",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        },
+        "ImageManifestDescriptor": {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "digest": "sha256:889d056d5c6c0bfb55789ff3710681d68e50713cb562d2196dc07110599c7a6f",
+            "size": 1392,
+            "annotations": {
+                "com.docker.official-images.bashbrew.arch": "amd64",
+                "org.opencontainers.image.base.name": "scratch",
+                "org.opencontainers.image.created": "2026-08-11T00:00:00Z",
+                "org.opencontainers.image.revision": "8f6508c5aeaafe560ec725916fd2c86b4f6a5190",
+                "org.opencontainers.image.source": "https://git.launchpad.net/cloud-images/+oci/ubuntu-base",
+                "org.opencontainers.image.url": "https://hub.docker.com/_/ubuntu",
+                "org.opencontainers.image.version": "26.04"
+            },
+            "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+            }
+        }
+    }
+]
+
+C:\Users\40045555>docker restart ubuntu1
+ubuntu1
+
+C:\Users\40045555>docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED          STATUS         PORTS     NAMES
+fb5cb14e8758   ubuntu    "bash"    17 minutes ago   Up 5 seconds             ubuntu1
+
+C:\Users\40045555>docke ps -a
+'docke' is not recognized as an internal or external command,
+operable program or batch file.
+
+C:\Users\40045555>docker ps -a
+CONTAINER ID   IMAGE     COMMAND   CREATED          STATUS          PORTS     NAMES
+fb5cb14e8758   ubuntu    "bash"    17 minutes ago   Up 21 seconds             ubuntu1
+
+C:\Users\40045555>docke rm ubuntu1
+'docke' is not recognized as an internal or external command,
+operable program or batch file.
+
+C:\Users\40045555>docker rm ubuntu1
+Error response from daemon: cannot remove container "ubuntu1": container is running: stop the container before removing or force remove
+
+C:\Users\40045555>docker stop ubuntu1
+ubuntu1
+
+C:\Users\40045555>docker rm ubuntu1
+ubuntu1
+
+C:\Users\40045555>docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+
+C:\Users\40045555>docker ps -a
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+
+C:\Users\40045555>dicker images
+'dicker' is not recognized as an internal or external command,
+operable program or batch file.
+
+C:\Users\40045555>docker images
+                                                                                                                             i Info →   U  In Use
+IMAGE                                     ID             DISK USAGE   CONTENT SIZE   EXTRA
+aci_break-virtualbreak:latest             50ce8001d0ab         93MB         26.1MB
+ankurupadhyay25894/ankur_private:latest   73d03797be2f       92.7MB           26MB
+ankurupadhyay25894/newtimer:v1            495fd7be9d36       73.9MB           21MB
+ankurupadhyay25894/newtimer:v2            cef428e7d369       74.6MB           21MB
+ankurupadhyay25894/virtualbreak:latest    872cd681915a         93MB         26.1MB
+ubuntu:latest                             2260313b31c8        160MB         45.3MB
+virtual-break-manager:latest              a0aa801bb418         93MB         26.1MB
+
+C:\Users\40045555>docker rmi ubuntu:latest
+Untagged: ubuntu:latest
+Deleted: sha256:2260313b31c8c011cd2eebe728008efac1b3982be73eb71348ea2648d2c0e09b
+
+C:\Users\40045555>docker images
+                                                                                                                             i Info →   U  In Use
+IMAGE                                     ID             DISK USAGE   CONTENT SIZE   EXTRA
+aci_break-virtualbreak:latest             50ce8001d0ab         93MB         26.1MB
+ankurupadhyay25894/ankur_private:latest   73d03797be2f       92.7MB           26MB
+ankurupadhyay25894/newtimer:v1            495fd7be9d36       73.9MB           21MB
+ankurupadhyay25894/newtimer:v2            cef428e7d369       74.6MB           21MB
+ankurupadhyay25894/virtualbreak:latest    872cd681915a         93MB         26.1MB
+virtual-break-manager:latest              a0aa801bb418         93MB         26.1MB
+
+C:\Users\40045555>docker run ubuntu
+Unable to find image 'ubuntu:latest' locally
+latest: Pulling from library/ubuntu
+f3db1cd94078: Pull complete
+06e9d71331fb: Pull complete
+f79afc4bbefe: Download complete
+Digest: sha256:2260313b31c8c011cd2eebe728008efac1b3982be73eb71348ea2648d2c0e09b
+Status: Downloaded newer image for ubuntu:latest
+
+C:\Users\40045555>docker images
+                                                                                                                             i Info →   U  In Use
+IMAGE                                     ID             DISK USAGE   CONTENT SIZE   EXTRA
+aci_break-virtualbreak:latest             50ce8001d0ab         93MB         26.1MB
+ankurupadhyay25894/ankur_private:latest   73d03797be2f       92.7MB           26MB
+ankurupadhyay25894/newtimer:v1            495fd7be9d36       73.9MB           21MB
+ankurupadhyay25894/newtimer:v2            cef428e7d369       74.6MB           21MB
+ankurupadhyay25894/virtualbreak:latest    872cd681915a         93MB         26.1MB
+ubuntu:latest                             2260313b31c8        160MB         45.3MB    U
+virtual-break-manager:latest              a0aa801bb418         93MB         26.1MB
+
+C:\Users\40045555>docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+
+C:\Users\40045555>docker ps -a
+CONTAINER ID   IMAGE     COMMAND       CREATED          STATUS                      PORTS     NAMES
+6652e865a1b3   ubuntu    "/bin/bash"   19 seconds ago   Exited (0) 17 seconds ago             quirky_mcclintock
+
+C:\Users\40045555>docker kill quirky_mcclintock
+Error response from daemon: cannot kill container: quirky_mcclintock: container 6652e865a1b3bc8ca8c5e08f8f8fe461c14b0496aa15781547f3124b1c0b0e72is not running
+
+C:\Users\40045555>docker rm quirky_mcclintock
+quirky_mcclintock
+
+C:\Users\40045555>docker rmi ubuntu:latest
+Untagged: ubuntu:latest
+Deleted: sha256:2260313b31c8c011cd2eebe728008efac1b3982be73eb71348ea2648d2c0e09b
+
+C:\Users\40045555>docker pull jenkins/jenkins:lts
+lts: Pulling from jenkins/jenkins
+adea3ef8b4db: Pull complete
+01f97d1e583f: Pull complete
+ae71a7561ea5: Pull complete
+a5e3afd1e0b3: Pull complete
+844d30ade61d: Pull complete
+b890c9407285: Pull complete
+add9a913292e: Pull complete
+f19a62391432: Pull complete
+a52ea482db57: Pull complete
+d8ae5f65d97e: Pull complete
+18e2bde91fb0: Pull complete
+8957c4df8f9d: Pull complete
+2445bf8f759f: Download complete
+Digest: sha256:8547df3b0db2803d158ecc9499207a056bb30c23fddc18bb5b4a4dc14e77dd09
+Status: Downloaded newer image for jenkins/jenkins:lts
+docker.io/jenkins/jenkins:lts
+
+What's next:
+    View a summary of image vulnerabilities and recommendations → docker scout quickview jenkins/jenkins:lts
+
+C:\Users\40045555>docker images
+                                                                                                                             i Info →   U  In Use
+IMAGE                                     ID             DISK USAGE   CONTENT SIZE   EXTRA
+aci_break-virtualbreak:latest             50ce8001d0ab         93MB         26.1MB
+ankurupadhyay25894/ankur_private:latest   73d03797be2f       92.7MB           26MB
+ankurupadhyay25894/newtimer:v1            495fd7be9d36       73.9MB           21MB
+ankurupadhyay25894/newtimer:v2            cef428e7d369       74.6MB           21MB
+ankurupadhyay25894/virtualbreak:latest    872cd681915a         93MB         26.1MB
+jenkins/jenkins:lts                       8547df3b0db2        801MB          290MB
+virtual-break-manager:latest              a0aa801bb418         93MB         26.1MB
+
+C:\Users\40045555>docker volume create jenkins-data
+jenkins-data
+
+C:\Users\40045555>docker volume ls
+DRIVER    VOLUME NAME
+local     jenkins-data
+
+C:\Users\40045555>docker run -d --name jenkins1 -p 8080:8080 -p 50000:50000 -v jenkins-data:/var/jenkins_home jenkins/jenkins:lts
+291dd02ed0d9bf7b5410ec431c76d2adcbbaa1a76044a9f8773a84103ca33b39
+
+C:\Users\40045555>docker ps
+CONTAINER ID   IMAGE                 COMMAND                  CREATED         STATUS         PORTS                                           NAMES
+291dd02ed0d9   jenkins/jenkins:lts   "/usr/bin/tini -- /u…"   9 seconds ago   Up 8 seconds   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp, 0.0.0.0:50000->50000/tcp, [::]:50000->50000/tcp   jenkins1
+
+C:\Users\40045555>docker exec -it jenkins1 bash
+jenkins@291dd02ed0d9:/$ ls
+bin  boot  dev  etc  home  lib  lib64  media  mnt  opt  proc  root  run  sbin  srv  sys  tmp  usr  var
+jenkins@291dd02ed0d9:/$ cd var
+jenkins@291dd02ed0d9:/var$ ls
+backups  cache  jenkins_home  lib  local  lock  log  mail  opt  run  spool  tmp
+jenkins@291dd02ed0d9:/var$ cd jenkins_home
+jenkins@291dd02ed0d9:~$ ls
+config.xml               hudson.model.UpdateCenter.xml     jobs              plugins     secret.key.not-so-secret  updates      users
+copy_reference_file.log  jenkins.telemetry.Correlator.xml  nodeMonitors.xml  secret.key  secrets                   userContent  war
+jenkins@291dd02ed0d9:~$ cd secrets
+jenkins@291dd02ed0d9:~/secrets$ ls
+hudson.model.User.DIRNAMES  initialAdminPassword  jenkins.model.Jenkins.crumbSalt  master.key
+jenkins@291dd02ed0d9:~/secrets$ cat initialAdminPassword
+475b3b7969184e4e9b1f540f85d50748
+jenkins@291dd02ed0d9:~/secrets$ cd ..
+jenkins@291dd02ed0d9:~$ ls
+config.xml               hudson.model.UpdateCenter.xml     jobs              plugins     secret.key.not-so-secret  updates      users
+copy_reference_file.log  jenkins.telemetry.Correlator.xml  nodeMonitors.xml  secret.key  secrets                   userContent  war
+jenkins@291dd02ed0d9:~$ cd ..
+jenkins@291dd02ed0d9:/var$ cd ..
+jenkins@291dd02ed0d9:/$ ls
+bin  boot  dev  etc  home  lib  lib64  media  mnt  opt  proc  root  run  sbin  srv  sys  tmp  usr  var
+jenkins@291dd02ed0d9:/$
+What's next:
+    Try Docker Debug for seamless, persistent debugging tools in any container or image → docker debug jenkins1
+    Learn more at https://docs.docker.com/go/debug-cli/
+read escape sequence
+
+C:\Users\40045555>docker ps
+CONTAINER ID   IMAGE                 COMMAND                  CREATED         STATUS         PORTS                                           NAMES
+291dd02ed0d9   jenkins/jenkins:lts   "/usr/bin/tini -- /u…"   8 minutes ago   Up 8 minutes   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp, 0.0.0.0:50000->50000/tcp, [::]:50000->50000/tcp   jenkins1
+
+C:\Users\40045555>docker inspect jenkins1
+[
+    {
+        "Id": "291dd02ed0d9bf7b5410ec431c76d2adcbbaa1a76044a9f8773a84103ca33b39",
+        "Created": "2026-08-20T10:17:00.466531832Z",
+        "Path": "/usr/bin/tini",
+        "Args": [
+            "--",
+            "/usr/local/bin/jenkins.sh"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 448,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-08-20T10:17:01.280652406Z",
+            "FinishedAt": "0001-01-01T00:00:00Z"
+        },
+        "Image": "sha256:8547df3b0db2803d158ecc9499207a056bb30c23fddc18bb5b4a4dc14e77dd09",
+        "ResolvConfPath": "/var/lib/docker/containers/291dd02ed0d9bf7b5410ec431c76d2adcbbaa1a76044a9f8773a84103ca33b39/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/291dd02ed0d9bf7b5410ec431c76d2adcbbaa1a76044a9f8773a84103ca33b39/hostname",
+        "HostsPath": "/var/lib/docker/containers/291dd02ed0d9bf7b5410ec431c76d2adcbbaa1a76044a9f8773a84103ca33b39/hosts",
+        "LogPath": "/var/lib/docker/containers/291dd02ed0d9bf7b5410ec431c76d2adcbbaa1a76044a9f8773a84103ca33b39/291dd02ed0d9bf7b5410ec431c76d2adcbbaa1a76044a9f8773a84103ca33b39-json.log",
+        "Name": "/jenkins1",
+        "RestartCount": 0,
+        "Driver": "overlayfs",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "",
+        "ExecIDs": [
+            "3ab433bff75455f99b080e1f032a15a66234ded9d0f51a47c11bcb9f87d97394"
+        ],
+        "HostConfig": {
+            "Binds": [
+                "jenkins-data:/var/jenkins_home"
+            ],
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "bridge",
+            "PortBindings": {
+                "50000/tcp": [
+                    {
+                        "HostIp": "",
+                        "HostPort": "50000"
+                    }
+                ],
+                "8080/tcp": [
+                    {
+                        "HostIp": "",
+                        "HostPort": "8080"
+                    }
+                ]
+            },
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                41,
+                145
+            ],
+            "CapAdd": null,
+            "CapDrop": null,
+            "CgroupnsMode": "host",
+            "Dns": null,
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "private",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": null,
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 67108864,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 0,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "",
+            "CpusetMems": "",
+            "Devices": [],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": null,
+            "MemoryReservation": 0,
+            "MemorySwap": 0,
+            "MemorySwappiness": null,
+            "OomKillDisable": false,
+            "PidsLimit": null,
+            "Ulimits": [],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "Storage": {
+            "RootFS": {
+                "Snapshot": {
+                    "Name": "overlayfs"
+                }
+            }
+        },
+        "Mounts": [
+            {
+                "Type": "volume",
+                "Name": "jenkins-data",
+                "Source": "/var/lib/docker/volumes/jenkins-data/_data",
+                "Destination": "/var/jenkins_home",
+                "Driver": "local",
+                "Mode": "z",
+                "RW": true,
+                "Propagation": ""
+            }
+        ],
+        "Config": {
+            "Hostname": "291dd02ed0d9",
+            "Domainname": "",
+            "User": "jenkins",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "ExposedPorts": {
+                "50000/tcp": {},
+                "8080/tcp": {}
+            },
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "PATH=/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "JENKINS_HOME=/var/jenkins_home",
+                "JENKINS_SLAVE_AGENT_PORT=50000",
+                "REF=/usr/share/jenkins/ref",
+                "JENKINS_UC=https://updates.jenkins.io",
+                "JENKINS_UC_EXPERIMENTAL=https://updates.jenkins.io/experimental",
+                "JENKINS_INCREMENTALS_REPO_MIRROR=https://repo.jenkins-ci.org/incrementals",
+                "COPY_REFERENCE_FILE_LOG=/var/jenkins_home/copy_reference_file.log",
+                "JAVA_HOME=/opt/java/openjdk",
+                "JENKINS_VERSION=2.568.2"
+            ],
+            "Cmd": null,
+            "Image": "jenkins/jenkins:lts",
+            "Volumes": {
+                "/var/jenkins_home": {}
+            },
+            "WorkingDir": "",
+            "Entrypoint": [
+                "/usr/bin/tini",
+                "--",
+                "/usr/local/bin/jenkins.sh"
+            ],
+            "Labels": {
+                "org.opencontainers.image.description": "The Jenkins Continuous Integration and Delivery server",
+                "org.opencontainers.image.licenses": "MIT",
+                "org.opencontainers.image.revision": "53f5d618818bb7673c94b73e2e5335a9b5c5ed48",
+                "org.opencontainers.image.source": "https://github.com/jenkinsci/docker",
+                "org.opencontainers.image.title": "Official Jenkins Docker image",
+                "org.opencontainers.image.url": "https://www.jenkins.io/",
+                "org.opencontainers.image.vendor": "Jenkins project",
+                "org.opencontainers.image.version": "2.568.2"
+            }
+        },
+        "NetworkSettings": {
+            "SandboxID": "40e958055296e71a95de9337045f0f5fcb38b947f5e9b5162f490c20d36fc2f6",
+            "SandboxKey": "/var/run/docker/netns/40e958055296",
+            "Ports": {
+                "50000/tcp": [
+                    {
+                        "HostIp": "0.0.0.0",
+                        "HostPort": "50000"
+                    },
+                    {
+                        "HostIp": "::",
+                        "HostPort": "50000"
+                    }
+                ],
+                "8080/tcp": [
+                    {
+                        "HostIp": "0.0.0.0",
+                        "HostPort": "8080"
+                    },
+                    {
+                        "HostIp": "::",
+                        "HostPort": "8080"
+                    }
+                ]
+            },
+            "Networks": {
+                "bridge": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "7ae44d6017dac795ada112544ed7754dc60f71c9793193a9a52c3b3b748161db",
+                    "EndpointID": "a50f2f4b56f7951792e46caf3e145b1240e41cd224396963011b83e78d82b68d",
+                    "Gateway": "172.17.0.1",
+                    "IPAddress": "172.17.0.2",
+                    "MacAddress": "66:6c:25:3a:03:0a",
+                    "IPPrefixLen": 16,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        },
+        "ImageManifestDescriptor": {
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "digest": "sha256:25a061bfd6a7f954b8c2e0b6d5ad07c33e8e29364f50484ecdc4d4d7bf4800d3",
+            "size": 2578,
+            "platform": {
+                "architecture": "amd64",
+                "os": "linux"
+            }
+        }
+    }
+]
+
+C:\Users\40045555>docker stop jenkins1
+jenkins1
+
+C:\Users\40045555>docker rm jenkins1
+jenkins1
+
+C:\Users\40045555>docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+
+C:\Users\40045555>docker ps -a
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+
+C:\Users\40045555>docker volume ls
+DRIVER    VOLUME NAME
+local     jenkins-data
+
+C:\Users\40045555>docker run -d --name jenkins2 -p 8081:8080 -p 50000:50000 -v jenkins-data:/var/jenkins_home jenkins/jenkins:lts
+d88ffd88e0d4bed7ddc856394b6773cf5d181a9fc190666e69a1a649351a2818
+
+C:\Users\40045555>docker ps
+CONTAINER ID   IMAGE                 COMMAND                  CREATED         STATUS         PORTS                                           NAMES
+d88ffd88e0d4   jenkins/jenkins:lts   "/usr/bin/tini -- /u…"   5 seconds ago   Up 4 seconds   0.0.0.0:50000->50000/tcp, [::]:50000->50000/tcp, 0.0.0.0:8081->8080/tcp, [::]:8081->8080/tcp   jenkins2
+
+C:\Users\40045555>
