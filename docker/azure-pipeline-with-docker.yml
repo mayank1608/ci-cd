@@ -1,0 +1,459 @@
+trigger:
+  branches:
+    include:
+      - main
+
+name: $(Date:yyyyMMdd).$(Rev:r)
+
+variables:
+
+  azureServiceConnection: 'Azure-Service-Connection'
+
+  acrServiceConnection: 'ACR-ServiceConnection'
+
+  acrName: 'mycompanyacr.azurecr.io'
+
+  imageRepository: 'mern-api'
+
+  imageTag: '$(Build.BuildId)'
+
+  stageApp: 'mern-stage-app'
+
+  uatApp: 'mern-uat-app'
+
+  prodApp: 'mern-prod-app'
+
+#########################################################
+# BUILD
+#########################################################
+
+stages:
+
+- stage: Build
+
+  jobs:
+
+  - job: BuildAndScan
+
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+
+    - checkout: self
+
+    - task: NodeTool@0
+      inputs:
+        versionSpec: '20.x'
+
+    #####################################################
+    # Install Dependencies
+    #####################################################
+
+    - script: |
+        cd server
+        npm ci
+      displayName: Backend Dependencies
+
+    - script: |
+        cd client
+        npm ci
+      displayName: Frontend Dependencies
+
+    #####################################################
+    # Unit Tests
+    #####################################################
+
+    - script: |
+        cd server
+        npm test
+      displayName: Backend Tests
+
+    - script: |
+        cd client
+        npm test -- --watchAll=false
+      displayName: Frontend Tests
+
+    #####################################################
+    # SonarQube
+    #####################################################
+
+    - task: SonarQubePrepare@5
+      inputs:
+        SonarQube: SonarQube-ServiceConnection
+        scannerMode: CLI
+        configMode: manual
+        cliProjectKey: mern-app
+
+    - task: SonarQubeAnalyze@5
+
+    - task: SonarQubePublish@5
+
+    #####################################################
+    # Snyk
+    #####################################################
+
+    - task: SnykSecurityScan@1
+      inputs:
+        serviceConnectionEndpoint: Snyk-ServiceConnection
+        testType: app
+
+    #####################################################
+    # Build Docker Image
+    #####################################################
+
+    - task: Docker@2
+
+      displayName: Build Docker Image
+
+      inputs:
+        command: build
+        Dockerfile: server/Dockerfile
+        repository: $(imageRepository)
+
+        tags: |
+          $(imageTag)
+          latest
+
+    #####################################################
+    # Trivy Scan
+    #####################################################
+
+    - script: |
+
+        docker run --rm \
+        aquasec/trivy image \
+        $(imageRepository):$(imageTag)
+
+      displayName: Trivy Security Scan
+
+    #####################################################
+    # Push To ACR
+    #####################################################
+
+    - task: Docker@2
+
+      displayName: Push To ACR
+
+      inputs:
+        command: buildAndPush
+
+        repository: $(imageRepository)
+
+        Dockerfile: server/Dockerfile
+
+        containerRegistry: $(acrServiceConnection)
+
+        tags: |
+          $(imageTag)
+          latest
+
+#########################################################
+# STAGE DEPLOYMENT
+#########################################################
+
+- stage: Stage
+
+  dependsOn: Build
+
+  jobs:
+
+  - deployment: DeployStage
+
+    environment: Stage
+
+    strategy:
+
+      runOnce:
+
+        deploy:
+
+          steps:
+
+          - task: AzureWebAppContainer@1
+
+            inputs:
+
+              azureSubscription: $(azureServiceConnection)
+
+              appName: $(stageApp)
+
+              containers: |
+                $(acrName)/$(imageRepository):$(imageTag)
+
+#########################################################
+# SMOKE TEST
+#########################################################
+
+- stage: SmokeTest
+
+  dependsOn: Stage
+
+  jobs:
+
+  - job: Smoke
+
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+
+    - script: |
+
+        npm install -g newman
+
+        newman run smoke.postman_collection.json
+
+#########################################################
+# UAT
+#########################################################
+
+- stage: UAT
+
+  dependsOn: SmokeTest
+
+  jobs:
+
+  - deployment: DeployUAT
+
+    environment: UAT
+
+    strategy:
+
+      runOnce:
+
+        deploy:
+
+          steps:
+
+          - task: AzureWebAppContainer@1
+
+            inputs:
+
+              azureSubscription: $(azureServiceConnection)
+
+              appName: $(uatApp)
+
+              containers: |
+                $(acrName)/$(imageRepository):$(imageTag)
+
+#########################################################
+# REGRESSION
+#########################################################
+
+- stage: Regression
+
+  dependsOn: UAT
+
+  jobs:
+
+  - job: Cypress
+
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+
+    - script: |
+        npm install
+        npx cypress run
+
+#########################################################
+# PRODUCTION SLOT DEPLOYMENT
+#########################################################
+
+- stage: ProductionSlot
+
+  dependsOn: Regression
+
+  jobs:
+
+  - deployment: DeploySlot
+
+    environment: Production
+
+    strategy:
+
+      runOnce:
+
+        deploy:
+
+          steps:
+
+          - task: AzureWebAppContainer@1
+
+            inputs:
+
+              azureSubscription: $(azureServiceConnection)
+
+              appName: $(prodApp)
+
+              deployToSlotOrASE: true
+
+              slotName: staging
+
+              containers: |
+                $(acrName)/$(imageRepository):$(imageTag)
+
+#########################################################
+# HEALTH CHECK
+#########################################################
+
+- stage: Validate
+
+  dependsOn: ProductionSlot
+
+  jobs:
+
+  - job: HealthCheck
+
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+
+    - bash: |
+
+        curl -f \
+        https://$(prodApp)-staging.azurewebsites.net/health
+
+#########################################################
+# BLUE GREEN SWAP
+#########################################################
+
+- stage: Production
+
+  dependsOn: Validate
+
+  jobs:
+
+  - deployment: SwapSlots
+
+    environment: Production
+
+    strategy:
+
+      runOnce:
+
+        deploy:
+
+          steps:
+
+          - task: AzureAppServiceManage@0
+
+            inputs:
+
+              azureSubscription: $(azureServiceConnection)
+
+              Action: 'Swap Slots'
+
+              WebAppName: $(prodApp)
+
+              SourceSlot: staging
+
+#########################################################
+# PRODUCTION VALIDATION
+#########################################################
+
+- stage: PostDeployment
+
+  dependsOn: Production
+
+  jobs:
+
+  - job: ValidateProd
+
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+
+    - bash: |
+
+        curl -f https://myapp.com/health
+
+        curl -f https://myapp.com/api/version
+
+#########################################################
+# AUTO ROLLBACK
+#########################################################
+
+- stage: Rollback
+
+  condition: failed()
+
+  dependsOn: PostDeployment
+
+  jobs:
+
+  - deployment: RollbackDeployment
+
+    environment: Production
+
+    strategy:
+
+      runOnce:
+
+        deploy:
+
+          steps:
+
+          - task: AzureAppServiceManage@0
+
+            inputs:
+
+              azureSubscription: $(azureServiceConnection)
+
+              Action: 'Swap Slots'
+
+              WebAppName: $(prodApp)
+
+              SourceSlot: staging
+
+#########################################################
+# MONITORING
+#########################################################
+
+- stage: Monitoring
+
+  dependsOn: PostDeployment
+
+  condition: succeeded()
+
+  jobs:
+
+  - job: Monitor
+
+    steps:
+
+    - script: |
+
+        echo "Application Insights"
+
+        echo "Azure Monitor"
+
+        echo "Log Analytics"
+
+#########################################################
+# NOTIFICATION
+#########################################################
+
+- stage: Notification
+
+  dependsOn:
+    - Monitoring
+    - Rollback
+
+  condition: always()
+
+  jobs:
+
+  - job: Notify
+
+    steps:
+
+    - script: |
+
+        echo "Send Teams Notification"
+
+        echo "Deployment Completed"

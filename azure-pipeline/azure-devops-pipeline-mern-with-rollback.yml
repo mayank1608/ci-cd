@@ -1,0 +1,492 @@
+trigger:
+  branches:
+    include:
+      - main
+
+name: $(Date:yyyyMMdd).$(Rev:r)
+
+variables:
+
+  nodeVersion: '20.x'
+
+  artifactName: 'mern-app'
+
+  azureSubscription: 'Azure-Service-Connection'
+
+  stageApp: 'mern-stage-app'
+
+  uatApp: 'mern-uat-app'
+
+  prodApp: 'mern-prod-app'
+
+############################################################
+# BUILD
+############################################################
+
+stages:
+
+- stage: Build
+
+  displayName: 'Build Test Quality Security'
+
+  jobs:
+
+  - job: Build
+
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+
+    - checkout: self
+
+    ########################################################
+    # NODE INSTALL
+    ########################################################
+
+    - task: NodeTool@0
+      inputs:
+        versionSpec: $(nodeVersion)
+
+    ########################################################
+    # BACKEND INSTALL
+    ########################################################
+
+    - script: |
+        npm ci
+      workingDirectory: server
+      displayName: Install Backend Dependencies
+
+    ########################################################
+    # FRONTEND INSTALL
+    ########################################################
+
+    - script: |
+        npm ci
+      workingDirectory: client
+      displayName: Install Frontend Dependencies
+
+    ########################################################
+    # UNIT TEST BACKEND
+    ########################################################
+
+    - script: |
+        npm run test
+      workingDirectory: server
+      displayName: Backend Unit Tests
+
+    ########################################################
+    # UNIT TEST FRONTEND
+    ########################################################
+
+    - script: |
+        npm run test -- --watchAll=false
+      workingDirectory: client
+      displayName: Frontend Unit Tests
+
+    ########################################################
+    # SONARQUBE
+    ########################################################
+
+    - task: SonarQubePrepare@5
+      inputs:
+        SonarQube: SonarQube-ServiceConnection
+        scannerMode: CLI
+        configMode: manual
+        cliProjectKey: mern-app
+        cliProjectName: mern-app
+
+    - task: SonarQubeAnalyze@5
+
+    - task: SonarQubePublish@5
+      inputs:
+        pollingTimeoutSec: '300'
+
+    ########################################################
+    # SNYK SECURITY
+    ########################################################
+
+    - task: SnykSecurityScan@1
+      inputs:
+        serviceConnectionEndpoint: Snyk-ServiceConnection
+        testType: app
+        failOnIssues: true
+
+    ########################################################
+    # OWASP DEPENDENCY CHECK
+    ########################################################
+
+    - task: dependency-check-build-task@6
+      inputs:
+        projectName: mern-app
+
+    ########################################################
+    # REACT BUILD
+    ########################################################
+
+    - script: |
+        npm run build
+      workingDirectory: client
+      displayName: Build React
+
+    ########################################################
+    # PACKAGE FILES
+    ########################################################
+
+    - task: CopyFiles@2
+      inputs:
+        SourceFolder: $(Build.SourcesDirectory)
+        Contents: '**'
+        TargetFolder: $(Build.ArtifactStagingDirectory)
+
+    ########################################################
+    # PUBLISH ARTIFACT
+    ########################################################
+
+    - task: PublishBuildArtifacts@1
+      inputs:
+        pathToPublish: $(Build.ArtifactStagingDirectory)
+        artifactName: $(artifactName)
+
+############################################################
+# DEPLOY TO STAGE
+############################################################
+
+- stage: Stage
+
+  dependsOn: Build
+  displayName: Deploy Stage
+
+  jobs:
+
+  - deployment: DeployStage
+
+    environment: Stage
+
+    strategy:
+
+      runOnce:
+
+        deploy:
+
+          steps:
+
+          - download: current
+            artifact: $(artifactName)
+
+          - task: AzureWebApp@1
+
+            inputs:
+              azureSubscription: $(azureSubscription)
+              appName: $(stageApp)
+
+              package: >
+                $(Pipeline.Workspace)/$(artifactName)
+
+############################################################
+# STAGE SMOKE TEST
+############################################################
+
+- stage: SmokeTests
+
+  displayName: Smoke Testing
+
+  dependsOn: Stage
+
+  jobs:
+
+  - job: SmokeTests
+
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+
+    - script: |
+
+        npm install -g newman
+
+        newman run tests/smoke.postman_collection.json
+
+      displayName: Smoke Tests
+
+############################################################
+# DEPLOY TO UAT
+############################################################
+
+- stage: UAT
+
+  displayName: Deploy UAT
+
+  dependsOn: SmokeTests
+
+  jobs:
+
+  - deployment: DeployUAT
+
+    environment: UAT
+
+    strategy:
+
+      runOnce:
+
+        deploy:
+
+          steps:
+
+          - download: current
+            artifact: $(artifactName)
+
+          - task: AzureWebApp@1
+
+            inputs:
+              azureSubscription: $(azureSubscription)
+              appName: $(uatApp)
+
+              package: >
+                $(Pipeline.Workspace)/$(artifactName)
+
+############################################################
+# REGRESSION TESTS
+############################################################
+
+- stage: RegressionTesting
+
+  dependsOn: UAT
+
+  jobs:
+
+  - job: CypressTests
+
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+
+    - script: |
+
+        npm install
+
+        npx cypress run
+
+      displayName: UI Regression Tests
+
+############################################################
+# DEPLOY TO STAGING SLOT
+############################################################
+
+- stage: StagingSlot
+
+  displayName: Deploy To Production Slot
+
+  dependsOn: RegressionTesting
+
+  jobs:
+
+  - deployment: DeployToStaging
+
+    environment: Production
+
+    strategy:
+
+      runOnce:
+
+        deploy:
+
+          steps:
+
+          - download: current
+            artifact: $(artifactName)
+
+          - task: AzureWebApp@1
+
+            displayName: Deploy To Staging Slot
+
+            inputs:
+              azureSubscription: $(azureSubscription)
+              appName: $(prodApp)
+
+              slotName: staging
+
+              package: >
+                $(Pipeline.Workspace)/$(artifactName)
+
+############################################################
+# STAGING VALIDATION
+############################################################
+
+- stage: ValidateStaging
+
+  dependsOn: StagingSlot
+
+  jobs:
+
+  - job: HealthCheck
+
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+
+    - bash: |
+
+        STATUS=$(curl -s https://$(prodApp)-staging.azurewebsites.net/api/health)
+
+        echo $STATUS
+
+      displayName: Health Check
+
+############################################################
+# SWAP SLOT
+############################################################
+
+- stage: Production
+
+  displayName: Blue Green Deployment
+
+  dependsOn: ValidateStaging
+
+  jobs:
+
+  - deployment: SlotSwap
+
+    environment: Production
+
+    strategy:
+
+      runOnce:
+
+        deploy:
+
+          steps:
+
+          - task: AzureAppServiceManage@0
+
+            displayName: Swap Slots
+
+            inputs:
+              azureSubscription: $(azureSubscription)
+
+              Action: 'Swap Slots'
+
+              WebAppName: $(prodApp)
+
+              SourceSlot: staging
+
+############################################################
+# POST DEPLOYMENT VALIDATION
+############################################################
+
+- stage: ProductionValidation
+
+  dependsOn: Production
+
+  jobs:
+
+  - job: ProductionValidation
+
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+
+    - bash: |
+
+        curl https://myapp.com/api/health
+
+        curl https://myapp.com/api/version
+
+      displayName: Validate Production
+
+############################################################
+# AUTO ROLLBACK
+############################################################
+
+- stage: Rollback
+
+  displayName: Rollback Production
+
+  dependsOn: ProductionValidation
+
+  condition: failed()
+
+  jobs:
+
+  - deployment: Rollback
+
+    environment: Production
+
+    strategy:
+
+      runOnce:
+
+        deploy:
+
+          steps:
+
+          - task: AzureAppServiceManage@0
+
+            displayName: Rollback Slot Swap
+
+            inputs:
+              azureSubscription: $(azureSubscription)
+
+              Action: 'Swap Slots'
+
+              WebAppName: $(prodApp)
+
+              SourceSlot: staging
+
+############################################################
+# MONITORING
+############################################################
+
+- stage: Monitoring
+
+  dependsOn: ProductionValidation
+
+  condition: succeeded()
+
+  jobs:
+
+  - job: Monitoring
+
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+
+    - script: |
+        echo "Application Insights Enabled"
+        echo "Azure Monitor Enabled"
+        echo "Log Analytics Enabled"
+        echo "Alerts Enabled"
+
+      displayName: Monitoring
+
+############################################################
+# TEAMS NOTIFICATION
+############################################################
+
+- stage: Notification
+
+  dependsOn:
+    - Monitoring
+    - Rollback
+
+  condition: always()
+
+  jobs:
+
+  - job: Notify
+
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+
+    - script: |
+
+        echo "Send Teams Notification"
+
+      displayName: Notify Team

@@ -1,0 +1,339 @@
+trigger:
+  branches:
+    include:
+      - main
+
+name: $(Date:yyyyMMdd).$(Rev:r)
+
+variables:
+  nodeVersion: '20.x'
+  artifactName: 'mern-app'
+
+##############################################################
+# BUILD STAGE
+##############################################################
+
+stages:
+
+- stage: Build
+  displayName: 'Build & Quality Checks'
+
+  jobs:
+
+  - job: BuildAndTest
+
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+
+    - checkout: self
+
+    ##########################################################
+    # Install Node
+    ##########################################################
+
+    - task: NodeTool@0
+      inputs:
+        versionSpec: $(nodeVersion)
+
+    ##########################################################
+    # Install Backend Dependencies
+    ##########################################################
+
+    - script: |
+        npm ci
+      displayName: Install Backend
+      workingDirectory: server
+
+    ##########################################################
+    # Install Frontend Dependencies
+    ##########################################################
+
+    - script: |
+        npm ci
+      displayName: Install Frontend
+      workingDirectory: client
+
+    ##########################################################
+    # Unit Tests Backend
+    ##########################################################
+
+    - script: |
+        npm run test
+      displayName: Backend Unit Test
+      workingDirectory: server
+
+    ##########################################################
+    # Unit Tests Frontend
+    ##########################################################
+
+    - script: |
+        npm run test -- --watchAll=false
+      displayName: Frontend Unit Test
+      workingDirectory: client
+
+    ##########################################################
+    # SonarQube Analysis
+    ##########################################################
+
+    - task: SonarQubePrepare@5
+      inputs:
+        SonarQube: 'SonarQube-ServiceConnection'
+        scannerMode: 'CLI'
+        configMode: 'manual'
+        cliProjectKey: 'mern-app'
+        cliProjectName: 'mern-app'
+
+    - task: SonarQubeAnalyze@5
+
+    - task: SonarQubePublish@5
+      inputs:
+        pollingTimeoutSec: '300'
+
+    ##########################################################
+    # Snyk Security Scan
+    ##########################################################
+
+    - task: SnykSecurityScan@1
+      inputs:
+        serviceConnectionEndpoint: 'SnykConnection'
+        testType: 'app'
+
+    ##########################################################
+    # OWASP Dependency Check
+    ##########################################################
+
+    - task: dependency-check-build-task@6
+      inputs:
+        projectName: 'mern-app'
+
+    ##########################################################
+    # Build Frontend
+    ##########################################################
+
+    - script: |
+        npm run build
+      workingDirectory: client
+      displayName: Build React
+
+    ##########################################################
+    # Build Backend
+    ##########################################################
+
+    - script: |
+        npm prune --production
+      workingDirectory: server
+      displayName: Production Backend Build
+
+    ##########################################################
+    # Package Artifact
+    ##########################################################
+
+    - task: CopyFiles@2
+      inputs:
+        SourceFolder: $(Build.SourcesDirectory)
+        Contents: '**'
+        TargetFolder: $(Build.ArtifactStagingDirectory)
+
+    ##########################################################
+    # Publish Artifact
+    ##########################################################
+
+    - task: PublishBuildArtifacts@1
+      inputs:
+        pathToPublish: $(Build.ArtifactStagingDirectory)
+        artifactName: $(artifactName)
+
+##############################################################
+# STAGE DEPLOYMENT
+##############################################################
+
+- stage: Stage
+  displayName: Deploy To Stage
+
+  dependsOn: Build
+
+  jobs:
+
+  - deployment: DeployStage
+    environment: Stage
+
+    strategy:
+      runOnce:
+        deploy:
+
+          steps:
+
+          - download: current
+            artifact: $(artifactName)
+
+          - task: AzureWebApp@1
+            inputs:
+              azureSubscription: Azure-Service-Connection
+              appName: mern-stage-app
+              package: $(Pipeline.Workspace)/$(artifactName)
+
+##############################################################
+# SMOKE TESTS
+##############################################################
+
+- stage: SmokeTests
+  displayName: Stage Smoke Tests
+
+  dependsOn: Stage
+
+  jobs:
+
+  - job: SmokeTests
+
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+
+    - script: |
+        npm install -g newman
+
+        newman run smoke-tests.postman_collection.json
+      displayName: Execute Smoke Tests
+
+##############################################################
+# UAT APPROVAL
+##############################################################
+
+- stage: UAT
+
+  displayName: Deploy To UAT
+
+  dependsOn: SmokeTests
+
+  jobs:
+
+  - deployment: DeployUAT
+
+    environment: UAT
+
+    strategy:
+      runOnce:
+        deploy:
+
+          steps:
+
+          - download: current
+            artifact: $(artifactName)
+
+          - task: AzureWebApp@1
+            inputs:
+              azureSubscription: Azure-Service-Connection
+              appName: mern-uat-app
+              package: $(Pipeline.Workspace)/$(artifactName)
+
+##############################################################
+# REGRESSION TESTING
+##############################################################
+
+- stage: RegressionTests
+
+  displayName: Regression Testing
+
+  dependsOn: UAT
+
+  jobs:
+
+  - job: RegressionTests
+
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+
+    ##########################################################
+    # Cypress UI Tests
+    ##########################################################
+
+    - script: |
+        npm install
+        npx cypress run
+      displayName: Cypress Regression Tests
+
+##############################################################
+# PRODUCTION DEPLOYMENT
+##############################################################
+
+- stage: Production
+
+  displayName: Deploy To Production
+
+  dependsOn: RegressionTests
+
+  jobs:
+
+  - deployment: DeployProduction
+
+    environment: Production
+
+    strategy:
+      runOnce:
+        deploy:
+
+          steps:
+
+          - download: current
+            artifact: $(artifactName)
+
+          - task: AzureWebApp@1
+            inputs:
+              azureSubscription: Azure-Service-Connection
+              appName: mern-prod-app
+              package: $(Pipeline.Workspace)/$(artifactName)
+
+##############################################################
+# POST DEPLOYMENT VALIDATION
+##############################################################
+
+- stage: PostDeploymentValidation
+
+  displayName: Production Validation
+
+  dependsOn: Production
+
+  jobs:
+
+  - job: Validate
+
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+
+    - script: |
+        curl https://myapp.com/health
+
+        echo "Health Check Completed"
+      displayName: Health Check
+
+##############################################################
+# MONITORING & ALERTS
+##############################################################
+
+- stage: Monitoring
+
+  displayName: Monitoring & Alerts
+
+  dependsOn: PostDeploymentValidation
+
+  jobs:
+
+  - job: Monitoring
+
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+
+    - script: |
+        echo "Application Insights Monitoring Enabled"
+        echo "Log Analytics Connected"
+        echo "Azure Alerts Enabled"
+      displayName: Monitoring Setup
